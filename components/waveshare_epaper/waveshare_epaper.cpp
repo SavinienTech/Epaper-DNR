@@ -3423,14 +3423,13 @@ void WaveshareEPaper7P5InBV3BWR::init_display_() {
 
   // 1-0=11: internal power
   this->data(0x07);  // VRS_EN=1, VS_EN=1, VG_EN=1
-  this->data(0x17);  // VGH&VGL ??? VCOM_SLEW=1 but this is fixed, VG_LVL[2:0]=111 => VGH=20V VGL=-20V, it could be 0x07
+  this->data(0x07);  // VGH=20V VGL=-20V (patch DNR v2 : comme Waveshare, etait 0x17)
   this->data(0x3F);  // VSH=15V
   this->data(0x3F);  // VSL=-15V (patch DNR : etait 0x26 = -9.4V, noir trop pale)
   this->data(0x11);  // VSHR=5.8V?
 
-  // VCOM DC Setting
-  this->command(0x82);
-  this->data(0x24);  // VCOM=-1.9V
+  // VCOM DC Setting : plus force a -1.9V (patch DNR v2), on garde la valeur de l'ecran
+  // comme le pilote officiel Waveshare et GxEPD2 (GDEY075Z08).
 
   // Booster Soft Start (patch DNR : valeurs du pilote officiel Waveshare 7in5b V2)
   this->command(0x06);
@@ -3455,10 +3454,14 @@ void WaveshareEPaper7P5InBV3BWR::init_display_() {
   this->data(0x01);  // gate 480
   this->data(0xE0);
 
+  // Dual SPI off (patch DNR v2, comme Waveshare)
+  this->command(0x15);
+  this->data(0x00);
+
   // COMMAND VCOM AND DATA INTERVAL SETTING
   this->command(0x50);
   this->data(0x20);
-  this->data(0x00);
+  this->data(0x07);  // patch DNR v2 : intervalle VCOM/data comme Waveshare (etait 0x00)
 
   // COMMAND TCON SETTING
   this->command(0x60);
